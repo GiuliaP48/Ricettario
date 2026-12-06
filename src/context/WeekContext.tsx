@@ -1,0 +1,50 @@
+import { createContext, use, useState, type ReactNode } from "react";
+import type { Recipe } from "../types";
+
+// WeekContextType --> quello che il context dà a chi lo usa
+type WeekContextType = {
+    week: Recipe[]; // le ricette scelte per questa settimana
+    addToWeek: (recipe: Recipe) => void; // aggiunge una ricetta, se non c'è già
+    removeFromWeek: (id: string) => void; // toglie la ricetta con questo id
+}
+
+export const WeekContext = createContext<WeekContextType | undefined>(undefined);
+
+type WeekProviderProps = {
+    children: ReactNode;
+}
+
+const WeekProvider = ({ children }: WeekProviderProps) => {
+    // week --> sta qui e non in una pagina, così cambiando pagina non si perde
+    const [week, setWeek] = useState<Recipe[]>([]);
+
+    function addToWeek(recipe: Recipe) {
+        // some --> se c'è già una ricetta con questo id mi fermo: la stessa ricetta non entra due volte
+        if (week.some(r => r.id === recipe.id)) return;
+        setWeek([...week, recipe]);
+    }
+
+    function removeFromWeek(id: string) {
+        // filter --> tengo tutte le ricette tranne quella con questo id
+        setWeek(week.filter(r => r.id !== id));
+    }
+
+    return (
+        <WeekContext value={{
+            week,
+            addToWeek,
+            removeFromWeek,
+        }}>{children}</WeekContext>
+    )
+}
+
+export default WeekProvider
+
+// useWeek --> hook custom: lo uso nei componenti per prendere la settimana
+export function useWeek() {
+    const context = use(WeekContext);
+    if (!context) {
+        throw new Error('useWeek deve essere usato da un componente che è all\'interno di <WeekProvider />')
+    }
+    return context;
+}

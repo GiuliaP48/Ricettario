@@ -1,134 +1,135 @@
 {
-    "categories": [
-        {
-            "id": "1",
-            "name": "Antipasti"
-        },
-        {
-            "id": "2",
-            "name": "Primi"
-        },
-        {
-            "id": "3",
-            "name": "Secondi"
-        },
-        {
-            "id": "4",
-            "name": "Contorni"
-        },
-        {
-            "id": "5",
-            "name": "Dolci"
-        }
-    ],
-    "recipes": [
-        {
-            "id": "1",
-            "title": "Bruschette al pomodoro",
-            "minutes": 15,
-            "servings": 4,
-            "difficulty": "facile",
-            "vegetarian": true,
-            "categoryId": "1"
-        },
-        {
-            "id": "2",
-            "title": "Spaghetti alla chitarra con le pallottine",
-            "minutes": 90,
-            "servings": 4,
-            "difficulty": "media",
-            "vegetarian": false,
-            "categoryId": "2"
-        },
-        {
-            "id": "3",
-            "title": "Spaghetti alla carbonara",
-            "minutes": 25,
-            "servings": 2,
-            "difficulty": "facile",
-            "vegetarian": false,
-            "categoryId": "2"
-        },
-        {
-            "id": "4",
-            "title": "Pasta e fagioli",
-            "minutes": 60,
-            "servings": 4,
-            "difficulty": "facile",
-            "vegetarian": true,
-            "categoryId": "2"
-        },
-        {
-            "id": "5",
-            "title": "Lasagne alla bolognese",
-            "minutes": 120,
-            "servings": 6,
-            "difficulty": "difficile",
-            "vegetarian": false,
-            "categoryId": "2"
-        },
-        {
-            "id": "6",
-            "title": "Arrosticini",
-            "minutes": 30,
-            "servings": 4,
-            "difficulty": "facile",
-            "vegetarian": false,
-            "categoryId": "3"
-        },
-        {
-            "id": "7",
-            "title": "Pollo al limone",
-            "minutes": 40,
-            "servings": 4,
-            "difficulty": "facile",
-            "vegetarian": false,
-            "categoryId": "3"
-        },
-        {
-            "id": "8",
-            "title": "Parmigiana di melanzane",
-            "minutes": 90,
-            "servings": 6,
-            "difficulty": "media",
-            "vegetarian": true,
-            "categoryId": "3"
-        },
-        {
-            "id": "9",
-            "title": "Patate al forno",
-            "minutes": 50,
-            "servings": 4,
-            "difficulty": "facile",
-            "vegetarian": true,
-            "categoryId": "4"
-        },
-        {
-            "id": "10",
-            "title": "Insalata di finocchi e arance",
-            "minutes": 10,
-            "servings": 2,
-            "difficulty": "facile",
-            "vegetarian": true,
-            "categoryId": "4"
-        },
-        {
-            "id": "11",
-            "title": "Tiramisù",
-            "minutes": 30,
-            "servings": 8,
-            "difficulty": "media",
-            "vegetarian": true,
-            "categoryId": "5"
-        },
-        {
-            "id": "12",
-            "title": "Bocconotti",
-            "minutes": 70,
-            "servings": 10,
-            "difficulty": "difficile",
-            "vegetarian": true,
-            "categoryId": "5"
-        }
-    ]
+  "categories": [
+    {
+      "id": "1",
+      "name": "Antipasti"
+    },
+    {
+      "id": "2",
+      "name": "Primi"
+    },
+    {
+      "id": "3",
+      "name": "Secondi"
+    },
+    {
+      "id": "4",
+      "name": "Contorni"
+    },
+    {
+      "id": "5",
+      "name": "Dolci"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "1",
+      "title": "Bruschette al pomodoro",
+      "minutes": 15,
+      "servings": 4,
+      "difficulty": "facile",
+      "vegetarian": true,
+      "categoryId": "1"
+    },
+    {
+      "id": "2",
+      "title": "Spaghetti alla chitarra con le pallottine",
+      "minutes": 160,
+      "servings": 4,
+      "difficulty": "media",
+      "vegetarian": false,
+      "categoryId": "2"
+    },
+    {
+      "id": "3",
+      "title": "Spaghetti alla carbonara",
+      "minutes": 25,
+      "servings": 2,
+      "difficulty": "facile",
+      "vegetarian": false,
+      "categoryId": "2"
+    },
+    {
+      "id": "4",
+      "title": "Pasta e fagioli",
+      "minutes": 60,
+      "servings": 4,
+      "difficulty": "facile",
+      "vegetarian": true,
+      "categoryId": "2"
+    },
+    {
+      "id": "5",
+      "title": "Lasagne alla bolognese",
+      "minutes": 120,
+      "servings": 6,
+      "difficulty": "difficile",
+      "vegetarian": false,
+      "categoryId": "2"
+    },
+    {
+      "id": "6",
+      "title": "Arrosticini",
+      "minutes": 30,
+      "servings": 4,
+      "difficulty": "facile",
+      "vegetarian": false,
+      "categoryId": "3"
+    },
+    {
+      "id": "7",
+      "title": "Pollo al limone",
+      "minutes": 40,
+      "servings": 4,
+      "difficulty": "facile",
+      "vegetarian": false,
+      "categoryId": "3"
+    },
+    {
+      "id": "8",
+      "title": "Parmigiana di melanzane",
+      "minutes": 90,
+      "servings": 6,
+      "difficulty": "media",
+      "vegetarian": true,
+      "categoryId": "3"
+    },
+    {
+      "id": "9",
+      "title": "Patate al forno",
+      "minutes": 50,
+      "servings": 4,
+      "difficulty": "facile",
+      "vegetarian": true,
+      "categoryId": "4"
+    },
+    {
+      "id": "10",
+      "title": "Insalata di finocchi e arance",
+      "minutes": 10,
+      "servings": 2,
+      "difficulty": "facile",
+      "vegetarian": true,
+      "categoryId": "4"
+    },
+    {
+      "id": "11",
+      "title": "Tiramisù",
+      "minutes": 30,
+      "servings": 8,
+      "difficulty": "media",
+      "vegetarian": true,
+      "categoryId": "5"
+    },
+    {
+      "id": "12",
+      "title": "Bocconotti",
+      "minutes": 70,
+      "servings": 10,
+      "difficulty": "difficile",
+      "vegetarian": true,
+      "categoryId": "5"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
