@@ -1,37 +1,49 @@
-import { ChefHat, Clock, Sprout, Users } from "lucide-react";
+import { ChefHat, Clock, Minus, Plus, Sprout, Users } from "lucide-react";
 import { MorphIcon } from "morphicons/react";
 import { Loader2, Trash2 } from "lucide";
 import type { Recipe } from "../types";
 import { cn } from "../utils/cn";
 import Button from "./Button";
+import CategoryBadge from "./CategoryBadge";
 
 type RecipeDetailProps = {
     recipe: Recipe; // la ricetta da mostrare
     onDelete?: () => void; // la funzione che parte quando clicco il cestino: me la passa la pagina
     isDeleting?: boolean; // true mentre aspetto che il server elimini la ricetta: il cestino si blocca e diventa una rotellina
+    categoryName?: string; // il nome della categoria
+    inWeek?: boolean; // true se la ricetta è già nella settimana
+    onAdd?: () => void; // la funzione che parte quando clicco "Aggiungi alla settimana"
+    onRemove?: () => void; // la funzione che parte quando clicco "Togli dalla settimana"
 }
 
-const RecipeDetail = ({ recipe, onDelete, isDeleting }: RecipeDetailProps) => {
+const RecipeDetail = ({ recipe, onDelete, isDeleting, categoryName, inWeek, onAdd, onRemove }: RecipeDetailProps) => {
     return (
         <div className="rounded-xl border border-stone-200 bg-white p-6">
-            {/* 1. riga del titolo: a sinistra titolo e fogliolina, a destra il cestino */}
-            <div className="flex items-center justify-between gap-3 mb-6">
-                <div className="flex items-center gap-2">
-                    <h1 className="font-bold text-3xl">{recipe.title}</h1>
-                    {recipe.vegetarian && <Sprout className="size-6 text-green-600" strokeWidth={2.5} aria-label="Vegetariana" />}
+            {/* 1. sopra la categoria, sotto il titolo (e la fogliolina) e il cestino */}
+            <div className="mb-6">
+                {categoryName && <div className="mb-2"><CategoryBadge name={categoryName} /></div>}
+
+                {/* riga del titolo: a sinistra titolo e fogliolina, a destra il cestino */}
+                <div className="flex items-start justify-between gap-3">
+                    {/* inline così le fogliolina segue l'ultima parola anche quando il titolo va a capo */}
+                    <h1 className="font-bold text-3xl">
+                        {recipe.title}
+                        {recipe.vegetarian && <Sprout className="inline size-6 ml-2 align-middle text-green-600" strokeWidth={2.5} aria-label="Vegetariana" />}
+                    </h1>
+
+                    {onDelete &&
+                        <Button
+                            variant="danger"
+                            onlyIcon
+                            className="bg-transparent text-red-600 enabled:hover:bg-red-600 enabled:hover:text-white"
+                            disabled={isDeleting}
+                            aria-label="Elimina ricetta"
+                            onClick={onDelete}
+                        >
+                            {/* rotellina mentre elimina, altrimenti il cestino */}
+                            <MorphIcon className={cn('size-5', isDeleting && 'animate-spin')} icon={isDeleting ? Loader2 : Trash2} />
+                        </Button>}
                 </div>
-                {onDelete &&
-                    <Button
-                        variant="danger"
-                        onlyIcon
-                        className="bg-transparent text-red-600 enabled:hover:bg-red-600 enabled:hover:text-white"
-                        disabled={isDeleting}
-                        aria-label="Elimina ricetta"
-                        onClick={onDelete}
-                    >
-                        {/* rotellina mentre elimina, altrimenti il cestino */}
-                        <MorphIcon className={cn('size-5', isDeleting && 'animate-spin')} icon={isDeleting ? Loader2 : Trash2} />
-                    </Button>}
             </div>
 
             {/* 2. tre riquadri uno accanto all'altro */}
@@ -57,6 +69,17 @@ const RecipeDetail = ({ recipe, onDelete, isDeleting }: RecipeDetailProps) => {
                     <p className="font-semibold">{recipe.difficulty}</p>
                 </div>
             </div>
+
+            {/* 3. bottone della settimana, in fondo alla scheda */}
+            {onAdd && (inWeek
+                // già nella settimana: verde pieno, cliccandolo la tolgo
+                ? <Button variant="primary" className="w-full mt-6 border border-green-700" onClick={onRemove}>
+                    <Minus className="size-5" /> Togli dalla settimana
+                </Button>
+                // non ancora nella settimana: bordo verde e scritta verde, che diventa tutto verde con il mouse sopra
+                : <Button variant="secondary" className="w-full mt-6 border border-green-700 bg-transparent text-green-700 enabled:hover:bg-green-700 enabled:hover:text-white" onClick={onAdd}>
+                    <Plus className="size-5" /> Aggiungi alla settimana
+                </Button>)}
         </div>
     )
 }

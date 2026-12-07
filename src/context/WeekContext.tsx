@@ -6,6 +6,7 @@ type WeekContextType = {
     week: Recipe[]; // le ricette scelte per questa settimana
     addToWeek: (recipe: Recipe) => void; // aggiunge una ricetta, se non c'è già
     removeFromWeek: (id: string) => void; // toglie la ricetta con questo id
+    updateInWeek: (recipe: Recipe) => void; // aggiorna la ricetta modificata, se è nella settimana
 }
 
 export const WeekContext = createContext<WeekContextType | undefined>(undefined);
@@ -29,11 +30,17 @@ const WeekProvider = ({ children }: WeekProviderProps) => {
         setWeek(week.filter(r => r.id !== id));
     }
 
+    function updateInWeek(recipe: Recipe) {
+        // map --> la ricetta con lo stesso id si aggiorna, le altre restano uguali
+        setWeek(week.map(r => r.id === recipe.id ? recipe : r));
+    }
+
     return (
         <WeekContext value={{
             week,
             addToWeek,
             removeFromWeek,
+            updateInWeek,
         }}>{children}</WeekContext>
     )
 }

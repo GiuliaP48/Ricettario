@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
 import { MorphIcon } from "morphicons/react";
 import { Loader2, Plus, Save } from "lucide";
-import type { Recipe } from "../types";
+import type { Category, Recipe } from "../types";
 import { cn } from "../utils/cn";
 import Button from "./Button";
 import Input from "./Input";
-import { Check, Sprout } from "lucide-react";
+import { Check, ChevronDown, Sprout } from "lucide-react";
 
 type RecipeFormProps = {
     onSubmit?: (data: Omit<Recipe, 'id'>) => Promise<void>;
     editingRecipe?: Recipe; // la ricetta che sto modificando: se c'è, il form si riempie e il bottone dice "Salva"
     onCancel?: () => void; // la funzione che parte quando clicco "Annulla modifiche": me la passa la pagina
+    categories: Category[]; // le categorie per la tendina: me le passa la pagina
 }
 
 // quello che scrivo nel form: tutti i campi della ricetta tranne l'id
@@ -31,11 +32,12 @@ const defaultState = {
         title: [] as string[],
         minutes: [] as string[],
         servings: [] as string[],
+        categoryId: [] as string[],
     },
     submitted: false, // diventa true al primo invio: da lì gli errori si aggiornano a ogni tasto
 }
 
-const RecipeForm = ({ onSubmit, editingRecipe, onCancel }: RecipeFormProps) => {
+const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFormProps) => {
     const [formState, setFormState] = useState(defaultState);
 
     // quando arriva (o cambia) la ricetta da modificare, riempio il form con i suoi valori
@@ -74,6 +76,11 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel }: RecipeFormProps) => {
             errors = { ...errors, servings: ['Inserisci un numero maggiore di 0'] };
         }
 
+        // CATEGORIA
+        if (!values.categoryId) {
+            errors = { ...errors, categoryId: ['Scegli una categoria'] };
+        }
+
         return errors;
     }
 
@@ -102,12 +109,8 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel }: RecipeFormProps) => {
         setFormState(prev => ({ ...prev, isSubmitting: true }));
         // passo i dati alla pagina e aspetto che il backend risponda
         await onSubmit?.({ ...formState.values, title: formState.values.title.trim() });
-        // se aggiungo svuoto il form; se modifico lo lascio com'è e fermo solo la rotellina
-        if (!editingRecipe) {
-            setFormState(defaultState);
-        } else {
-            setFormState(prev => ({ ...prev, isSubmitting: false }));
-        }
+        // fermo la rotellina e tengo quello che ho scritto: se il salvataggio non riesce posso riprovare
+        setFormState(prev => ({ ...prev, isSubmitting: false }));
     }
 
     // true se almeno un campo ha degli errori
@@ -149,6 +152,29 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel }: RecipeFormProps) => {
                         errors={formState.errors.servings}
                     />
                 </div>
+            </div>
+
+            <div>
+                <p className="font-semibold mb-2">Categoria</p>
+                {/* relative --> la freccetta (absolute) si posiziona dentro la tendina */}
+                <div className="relative">
+                    {/* appearance-none --> tolgo la freccetta del browser e metto la mia */}
+                    <select
+                        value={formState.values.categoryId}
+                        onChange={(e) => updateField({ ...formState.values, categoryId: e.target.value })}
+                        className="appearance-none bg-stone-200/60 rounded-lg w-full py-2 px-4 cursor-pointer"
+                    >
+                        <option value="">Scegli una categoria</option>
+                        {categories.map(category =>
+                            <option key={category.id} value={category.id}>{category.name}</option>
+                        )}
+                    </select>
+                    {/* la freccetta: a destra, centrata in altezza
+                        pointer-events-none --> il clic passa alla tendina sotto */}
+                    <ChevronDown className="size-5 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-stone-500" />
+                </div>
+                {/* errore sotto la tendina, come negli Input */}
+                {formState.errors.categoryId.map(error => <p key={error} className="text-red-600 text-sm mt-1">{error}</p>)}
             </div>
 
             {/* 2. difficoltà: questi tre NON inviano il form */}
