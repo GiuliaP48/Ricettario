@@ -13,9 +13,11 @@ const Input = ({ placeholder, value, onChange, type, errors, className }: InputP
     return (
         <div>
             <input
-                // bordo rosso solo se c'è almeno un errore
                 className={cn(
                     "bg-stone-200/60 rounded-lg w-full py-2 px-4",
+                    // tema scuro: campo grigio scuro e placeholder grigio chiaro
+                    "dark:bg-stone-700 dark:placeholder:text-stone-400",
+                    // bordo rosso solo se c'è almeno un errore
                     errors && errors.length > 0 && "border-2 border-red-500",
                     className
                 )}
@@ -25,7 +27,7 @@ const Input = ({ placeholder, value, onChange, type, errors, className }: InputP
                 onChange={(e) => onChange(e.target.value)}
             />
             {/* mostro tutti gli errori del campo, uno sotto l'altro */}
-            {errors?.map((error, i) => <p key={i} className="text-red-600 text-sm mt-1 px-4">{error}</p>)}
+            {errors?.map((error, i) => <p key={i} className="text-red-600 text-sm mt-1 px-4 dark:text-red-400">{error}</p>)}
         </div>
     )
 }

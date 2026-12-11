@@ -31,9 +31,13 @@ const RecipePage = () => {
     const [categories, setCategories] = useState<Category[]>([]);
     // some --> true se nella settimana c'è una ricetta con lo stesso id (come nella lista)
     const inWeek = week.some(r => r.id === recipe?.id);
-    // deleteError e saveError --> i messaggi se l'eliminazione o il salvataggio non riescono (vuoto = nessun messaggio)
-    const [deleteError, setDeleteError] = useState("");
+    // detailError --> il messaggio se l'eliminazione o il voto non riescono; saveError --> se il salvataggio delle modifiche non riesce (vuoto = nessun messaggio)
+    const [detailError, setDetailError] = useState("");
     const [saveError, setSaveError] = useState("");
+    // recipes --> tutte le ricette, mi servono solo per controllare i doppioni nel form
+    const [recipes, setRecipes] = useState<Recipe[]>([]);
+    // rating --> il voto della ricetta: sta a parte, così votando non cambia recipe e il form di modifica non si ricarica
+    const [rating, setRating] = useState<number>();
 
     // carico la ricetta: all'apertura, quando cambia l'id e quando clicco «Riprova»
     function loadRecipe() {
@@ -56,6 +60,7 @@ const RecipePage = () => {
                 if (!data) return;
                 // altrimenti salvo la ricetta: lo scheletro sparisce e compaiono dettaglio e form
                 setRecipe(data);
+                setRating(data.rating);
                 document.title = `${data.title} | Ricettario`;
             })
             // .catch --> il server non risponde: tolgo lo scheletro e mostro il messaggio con «Riprova»
@@ -64,11 +69,16 @@ const RecipePage = () => {
             });
     }
 
-    // carico le categorie: all'apertura e quando clicco «Riprova»
+    // carico le categorie e le ricette (per i doppioni): all'apertura e quando clicco «Riprova»
     function loadCategories() {
         fetch(env.backendUrl + '/categories')
             .then(res => res.json())
             .then(data => setCategories(data))
+            .catch(() => { });
+        // carico le ricette per il controllo dei titoli doppi
+        fetch(env.backendUrl + '/recipes')
+            .then(res => res.json())
+            .then(data => setRecipes(data))
             .catch(() => { });
     }
 
@@ -77,7 +87,7 @@ const RecipePage = () => {
         loadRecipe();
     }, [id])
 
-    // [] --> le categorie le carico una volta sola
+    // [] --> le categorie e le ricette le carico una volta sola
     useEffect(() => {
         loadCategories();
     }, [])
@@ -87,8 +97,8 @@ const RecipePage = () => {
         setSaveError(""); // tolgo il messaggio di un tentativo precedente
         await fetch(`${env.backendUrl}/recipes/${id}`, {
             method: 'PUT',
-            // ...recipe --> tengo tutto quello che c'era (anche l'id), ...data --> sovrascrivo i campi del form
-            body: JSON.stringify({ ...recipe, ...data }),
+            // ...recipe --> tengo tutto quello che c'era (anche l'id), ...data --> sovrascrivo i campi del form, rating --> il voto attuale
+            body: JSON.stringify({ ...recipe, ...data, rating: rating }),
             headers: { 'Content-Type': 'application/json' },
         })
             .then(res => res.json())
@@ -112,7 +122,7 @@ const RecipePage = () => {
     // DELETE --> elimino la ricetta dal backend, la tolgo dalla settimana e torno alla lista
     function onDeleteRecipe() {
         setIsDeleting(true);
-        setDeleteError(""); // tolgo il messaggio di un tentativo precedente
+        setDetailError(""); // tolgo il messaggio di un tentativo precedente
         fetch(`${env.backendUrl}/recipes/${id}`, {
             method: 'DELETE',
         })
@@ -124,7 +134,29 @@ const RecipePage = () => {
             // se non riesce: fermo la rotellina (torna il cestino) e mostro il messaggio, resto sul dettaglio
             .catch(() => {
                 setIsDeleting(false);
-                setDeleteError("Non è stato possibile eliminare la ricetta. Controlla che il server sia acceso e riprova.");
+                setDetailError("Non è stato possibile eliminare la ricetta. Controlla che il server sia acceso e riprova.");
+            });
+    }
+
+    // voto: salvo sul backend la ricetta con il voto nuovo, poi aggiorno le stelle e la settimana
+    function onRateRecipe(newRating: number) {
+        setDetailError(""); // tolgo il messaggio di un tentativo precedente
+        fetch(`${env.backendUrl}/recipes/${id}`, {
+            method: 'PUT',
+            // ...recipe --> tengo tutto quello che c'era, rating --> se clicco la stella del voto che c'è già lo tolgo (undefined), altrimenti salvo il voto nuovo
+            body: JSON.stringify({ ...recipe, rating: newRating === rating ? undefined : newRating }),
+            headers: { 'Content-Type': 'application/json' },
+        })
+            .then(res => res.json())
+            // cambio solo il voto (non lo state recipe): le stelle si colorano e il form non si ricarica
+            .then(updatedRecipe => {
+                setRating(updatedRecipe.rating);
+                // se è nella settimana aggiorno anche la sua "copia"
+                updateInWeek(updatedRecipe);
+            })
+            // se non riesce: messaggio sopra il dettaglio, il voto resta quello di prima
+            .catch(() => {
+                setDetailError("Non è stato possibile salvare il voto. Controlla che il server sia acceso e riprova.");
             });
     }
 
@@ -133,7 +165,7 @@ const RecipePage = () => {
         return <NotFoundPage title="Ricetta non trovata" message="Forse è stata eliminata, oppure l'indirizzo è sbagliato." />;
     }
 
-    // find --> cerco la categoria con lo stesso id della ricetta;
+    // find --> cerco la categoria con lo stesso id della ricetta
     const categoryName = categories.find(c => c.id === recipe?.categoryId)?.name;
 
     return (
@@ -141,26 +173,26 @@ const RecipePage = () => {
             {/* 1. freccia per tornare alla lista */}
             <div className="flex items-center gap-3 mb-6">
                 <Link to={'/'}>
-                    <Button onlyIcon variant="secondary">
+                    <Button onlyIcon variant="secondary" aria-label="Torna alla lista">
                         <ArrowLeft />
                     </Button>
                 </Link>
-                <p className="text-stone-500">Le mie ricette</p>
+                <p className="text-stone-500 dark:text-stone-400">Le mie ricette</p>
             </div>
 
             {/* il server non risponde: messaggio con «Riprova» al posto del dettaglio e del form */}
             {loadError ?
-                <div className="rounded-xl border border-red-200 bg-red-50 p-6 flex flex-col items-center gap-3 text-center">
-                    <p className="font-semibold text-red-700">Non riesco a caricare la ricetta</p>
-                    <p className="text-sm text-red-600">Controlla che il server sia acceso e riprova.</p>
-                    {/* Riprova --> ricarico la ricetta e le categorie */}
+                <div className="rounded-xl border border-red-200 bg-red-50 p-6 flex flex-col items-center gap-3 text-center dark:border-red-900 dark:bg-red-900/30">
+                    <p className="font-semibold text-red-700 dark:text-red-300">Non riesco a caricare la ricetta</p>
+                    <p className="text-sm text-red-600 dark:text-red-400">Controlla che il server sia acceso e riprova.</p>
+                    {/* Riprova --> ricarico la ricetta, le categorie e le ricette per i doppioni*/}
                     <Button variant="danger" onClick={() => { loadRecipe(); loadCategories(); }}>
                         <RotateCw className="size-4" /> Riprova
                     </Button>
                 </div>
                 : <>
-                    {/* messaggio se l'eliminazione non è riuscita */}
-                    {deleteError && <p className="rounded-xl border border-red-200 bg-red-50 p-4 mb-6 text-center text-red-700">{deleteError}</p>}
+                    {/* messaggio se l'eliminazione o il voto non sono riusciti */}
+                    {detailError && <p className="rounded-xl border border-red-200 bg-red-50 p-4 mb-6 text-center text-red-700 dark:border-red-900 dark:bg-red-900/30 dark:text-red-300">{detailError}</p>}
 
                     {/* 2. il dettaglio: mentre carica lo scheletro con una ricetta finta, poi quella vera */}
                     {!recipe ?
@@ -169,25 +201,29 @@ const RecipePage = () => {
                                 recipe={{ id: "", title: "Titolo della ricetta", minutes: 0, servings: 0, difficulty: 'facile', vegetarian: false, categoryId: "" }}
                                 onAdd={() => { }}
                                 onDelete={() => { }}
+                                onRate={() => { }}
                             />
                         </AutoSkeleton>
                         : <RecipeDetail
-                            recipe={recipe}
+                            // la ricetta con il voto dello state
+                            recipe={{ ...recipe, rating: rating }}
                             categoryName={categoryName}
                             onDelete={onDeleteRecipe}
                             isDeleting={isDeleting}
                             inWeek={inWeek}
-                            onAdd={() => addToWeek(recipe)}
+                            // aggiungo alla settimana la ricetta con il voto dello state
+                            onAdd={() => addToWeek({ ...recipe, rating: rating })}
                             onRemove={() => removeFromWeek(recipe.id)}
+                            onRate={onRateRecipe}
                         />}
 
                     {/* 3. il form per modificare: mentre la ricetta arriva lo mostro come scheletro */}
                     <div className="mt-8">
                         <h2 className="font-bold text-2xl mb-4">Modifica ricetta</h2>
                         {/* messaggio se il salvataggio non è riuscito */}
-                        {saveError && <p className="rounded-xl border border-red-200 bg-red-50 p-4 mb-4 text-center text-red-700">{saveError}</p>}
+                        {saveError && <p className="rounded-xl border border-red-200 bg-red-50 p-4 mb-4 text-center text-red-700 dark:border-red-900 dark:bg-red-900/30 dark:text-red-300">{saveError}</p>}
                         <AutoSkeleton loading={!recipe}>
-                            <RecipeForm editingRecipe={recipe} onSubmit={onUpdateRecipe} onCancel={resetForm} categories={categories} />
+                            <RecipeForm editingRecipe={recipe} onSubmit={onUpdateRecipe} onCancel={resetForm} categories={categories} existingTitles={recipes.filter(r => r.id !== id).map(r => r.title)} />
                         </AutoSkeleton>
                     </div>
                 </>}

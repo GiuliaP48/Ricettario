@@ -29,7 +29,8 @@
       "servings": 4,
       "difficulty": "facile",
       "vegetarian": true,
-      "categoryId": "1"
+      "categoryId": "1",
+      "rating": 2
     },
     {
       "id": "2",
@@ -65,7 +66,8 @@
       "servings": 6,
       "difficulty": "difficile",
       "vegetarian": false,
-      "categoryId": "2"
+      "categoryId": "2",
+      "rating": 5
     },
     {
       "id": "6",
@@ -74,7 +76,8 @@
       "servings": 4,
       "difficulty": "facile",
       "vegetarian": false,
-      "categoryId": "3"
+      "categoryId": "3",
+      "rating": 3
     },
     {
       "id": "7",
@@ -110,7 +113,8 @@
       "servings": 2,
       "difficulty": "facile",
       "vegetarian": true,
-      "categoryId": "4"
+      "categoryId": "4",
+      "rating": 3
     },
     {
       "id": "11",
@@ -128,7 +132,8 @@
       "servings": 10,
       "difficulty": "difficile",
       "vegetarian": true,
-      "categoryId": "5"
+      "categoryId": "5",
+      "rating": 2
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

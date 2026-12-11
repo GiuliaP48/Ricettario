@@ -12,6 +12,7 @@ type RecipeFormProps = {
     editingRecipe?: Recipe; // la ricetta che sto modificando: se c'è, il form si riempie e il bottone dice "Salva"
     onCancel?: () => void; // la funzione che parte quando clicco "Annulla modifiche": me la passa la pagina
     categories: Category[]; // le categorie per la tendina: me le passa la pagina
+    existingTitles: string[]; // i titoli delle ricette già salvate, solo per controllare i doppioni
 }
 
 // quello che scrivo nel form: tutti i campi della ricetta tranne l'id
@@ -37,7 +38,7 @@ const defaultState = {
     submitted: false, // diventa true al primo invio: da lì gli errori si aggiornano a ogni tasto
 }
 
-const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFormProps) => {
+const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories, existingTitles }: RecipeFormProps) => {
     const [formState, setFormState] = useState(defaultState);
 
     // quando arriva (o cambia) la ricetta da modificare, riempio il form con i suoi valori
@@ -64,6 +65,10 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFor
         // TITOLO
         if (!values.title.trim()) {
             errors = { ...errors, title: ['Il titolo è obbligatorio'] };
+        }
+        // confronto in minuscolo e senza spazi ai lati, così "Carbonara" e " carbonara " sono lo stesso titolo
+        else if (existingTitles.some(t => t.trim().toLowerCase() === values.title.trim().toLowerCase())) {
+            errors = { ...errors, title: ['Esiste già una ricetta con questo titolo'] };
         }
 
         // MINUTI
@@ -118,7 +123,7 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFor
 
     return (
         // card: sfondo bianco, bordo e angoli arrotondati, come le ricette della lista
-        <form onSubmit={saveRecipe} className="flex flex-col gap-5 rounded-xl border border-stone-200 bg-white p-6">
+        <form onSubmit={saveRecipe} className="flex flex-col gap-5 rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-700 dark:bg-stone-800">
             <div>
                 <p className="font-semibold mb-2">Titolo</p>
                 <Input
@@ -129,7 +134,7 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFor
                 />
             </div>
 
-            {/* 1. minuti e persone uno accanto all'altro */}
+            {/* minuti e persone uno accanto all'altro */}
             <div className="flex gap-3">
                 <div className="flex-1">
                     <p className="font-semibold mb-2">Minuti</p>
@@ -162,7 +167,11 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFor
                     <select
                         value={formState.values.categoryId}
                         onChange={(e) => updateField({ ...formState.values, categoryId: e.target.value })}
-                        className="appearance-none bg-stone-200/60 rounded-lg w-full py-2 px-4 cursor-pointer"
+                        className={cn(
+                            "appearance-none bg-stone-200/60 rounded-lg w-full py-2 px-4 cursor-pointer dark:bg-stone-700",
+                            // bordo rosso se c'è l'errore della categoria, come negli Input
+                            formState.errors.categoryId.length > 0 && "border-2 border-red-500"
+                        )}
                     >
                         <option value="">Scegli una categoria</option>
                         {categories.map(category =>
@@ -171,13 +180,13 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFor
                     </select>
                     {/* la freccetta: a destra, centrata in altezza
                         pointer-events-none --> il clic passa alla tendina sotto */}
-                    <ChevronDown className="size-5 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-stone-500" />
+                    <ChevronDown className="size-5 absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-stone-500 dark:text-stone-400" />
                 </div>
                 {/* errore sotto la tendina, come negli Input */}
-                {formState.errors.categoryId.map(error => <p key={error} className="text-red-600 text-sm mt-1">{error}</p>)}
+                {formState.errors.categoryId.map(error => <p key={error} className="text-red-600 text-sm mt-1 px-4 dark:text-red-400">{error}</p>)}
             </div>
 
-            {/* 2. difficoltà: questi tre NON inviano il form */}
+            {/* difficoltà: questi tre NON inviano il form */}
             <div>
                 <p className="font-semibold mb-2">Difficoltà</p>
                 <div className="flex gap-2">
@@ -185,8 +194,8 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFor
                         variant="secondary"
                         // ring-2 --> un bordo che non cambia la grandezza del bottone
                         className={cn(
-                            "enabled:hover:bg-yellow-100 enabled:hover:text-yellow-800 enabled:hover:ring-2 enabled:hover:ring-yellow-400",
-                            formState.values.difficulty === 'facile' && "bg-yellow-100 text-yellow-800 ring-2 ring-yellow-400"
+                            "enabled:hover:bg-yellow-100 enabled:hover:text-yellow-800 enabled:hover:ring-2 enabled:hover:ring-yellow-400 dark:enabled:hover:bg-yellow-900/40 dark:enabled:hover:text-yellow-200",
+                            formState.values.difficulty === 'facile' && "bg-yellow-100 text-yellow-800 ring-2 ring-yellow-400 dark:bg-yellow-900/40 dark:text-yellow-200"
                         )}
                         onClick={() => updateField({ ...formState.values, difficulty: 'facile' })}
                     >
@@ -195,8 +204,8 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFor
                     <Button
                         variant="secondary"
                         className={cn(
-                            "enabled:hover:bg-orange-100 enabled:hover:text-orange-800 enabled:hover:ring-2 enabled:hover:ring-orange-400",
-                            formState.values.difficulty === 'media' && "bg-orange-100 text-orange-800 ring-2 ring-orange-400"
+                            "enabled:hover:bg-orange-100 enabled:hover:text-orange-800 enabled:hover:ring-2 enabled:hover:ring-orange-400 dark:enabled:hover:bg-orange-900/40 dark:enabled:hover:text-orange-200",
+                            formState.values.difficulty === 'media' && "bg-orange-100 text-orange-800 ring-2 ring-orange-400 dark:bg-orange-900/40 dark:text-orange-200"
                         )}
                         onClick={() => updateField({ ...formState.values, difficulty: 'media' })}
                     >
@@ -205,8 +214,8 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFor
                     <Button
                         variant="secondary"
                         className={cn(
-                            "enabled:hover:bg-red-100 enabled:hover:text-red-800 enabled:hover:ring-2 enabled:hover:ring-red-400",
-                            formState.values.difficulty === 'difficile' && "bg-red-100 text-red-800 ring-2 ring-red-400"
+                            "enabled:hover:bg-red-100 enabled:hover:text-red-800 enabled:hover:ring-2 enabled:hover:ring-red-400 dark:enabled:hover:bg-red-900/40 dark:enabled:hover:text-red-200",
+                            formState.values.difficulty === 'difficile' && "bg-red-100 text-red-800 ring-2 ring-red-400 dark:bg-red-900/40 dark:text-red-200"
                         )}
                         onClick={() => updateField({ ...formState.values, difficulty: 'difficile' })}
                     >
@@ -222,7 +231,7 @@ const RecipeForm = ({ onSubmit, editingRecipe, onCancel, categories }: RecipeFor
                     <input
                         type="checkbox"
                         // appearance-none --> tolgo la casella del browser e la disegno io: angoli arrotondati, bordo spesso, verde quando è spuntata
-                        className="appearance-none size-5 rounded-md border-2 border-stone-400 checked:bg-green-700 checked:border-green-700 cursor-pointer"
+                        className="appearance-none size-5 rounded-md border-2 border-stone-400 checked:bg-green-700 checked:border-green-700 cursor-pointer dark:border-stone-500"
                         checked={formState.values.vegetarian}
                         onChange={() => updateField({ ...formState.values, vegetarian: !formState.values.vegetarian })}
                     />

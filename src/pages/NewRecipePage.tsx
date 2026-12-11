@@ -13,14 +13,21 @@ const NewRecipePage = () => {
     const [categories, setCategories] = useState<Category[]>([]);
     // errorMessage --> il messaggio se il salvataggio non riesce (vuoto = nessun messaggio)
     const [errorMessage, setErrorMessage] = useState("");
+    // recipes --> le ricette già salvate, mi servono solo per controllare i doppioni nel form
+    const [recipes, setRecipes] = useState<Recipe[]>([]);
 
-    // [] --> cambio il titolo della scheda una volta sola, quando si apre la pagina
+    // [] --> quando si apre la pagina: cambio il titolo della scheda e carico categorie e ricette
     useEffect(() => {
         document.title = "Nuova ricetta | Ricettario";
         // carico le categorie dal backend per la tendina
         fetch(env.backendUrl + '/categories')
             .then(res => res.json())
             .then(data => setCategories(data))
+            .catch(() => { });
+        // carico le ricette per il controllo dei titoli doppi
+        fetch(env.backendUrl + '/recipes')
+            .then(res => res.json())
+            .then(data => setRecipes(data))
             .catch(() => { });
     }, [])
 
@@ -44,16 +51,16 @@ const NewRecipePage = () => {
             {/* freccia per tornare alla lista e titolo */}
             <div className="flex items-center gap-3 mb-6">
                 <Link to={'/'}>
-                    <Button onlyIcon variant="secondary">
+                    <Button onlyIcon variant="secondary" aria-label="Torna alla lista">
                         <ArrowLeft />
                     </Button>
                 </Link>
                 <h1 className="font-bold text-4xl">Aggiungi nuova ricetta</h1>
             </div>
             {/* messaggio se il salvataggio non è riuscito */}
-            {errorMessage && <p className="rounded-xl border border-red-200 bg-red-50 p-4 mb-6 text-center text-red-700">{errorMessage}</p>}
+            {errorMessage && <p className="rounded-xl border border-red-200 bg-red-50 p-4 mb-6 text-center text-red-700 dark:border-red-900 dark:bg-red-900/30 dark:text-red-300">{errorMessage}</p>}
             {/* form per l'aggiunta di una nuova ricetta */}
-            <RecipeForm onSubmit={onAddRecipe} categories={categories} />
+            <RecipeForm onSubmit={onAddRecipe} categories={categories} existingTitles={recipes.map(recipe => recipe.title)} />
         </div>
     )
 }

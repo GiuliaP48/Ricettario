@@ -1,1 +1,4 @@
 @import "tailwindcss";
+
+/* dark: --> le classi dark: valgono quando sull'<html> c'è data-theme="dark" (lo mette il bottone nell'intestazione) */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));

@@ -13,4 +13,5 @@ export type Recipe = {
     difficulty: 'facile' | 'media' | 'difficile';
     vegetarian: boolean;
     categoryId: string;
+    rating?: number; // il voto da 1 a 5 stelle
 };

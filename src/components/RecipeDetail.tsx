@@ -1,4 +1,4 @@
-import { ChefHat, Clock, Minus, Plus, Sprout, Users } from "lucide-react";
+import { ChefHat, Clock, Minus, Plus, Sprout, Users, Star } from "lucide-react";
 import { MorphIcon } from "morphicons/react";
 import { Loader2, Trash2 } from "lucide";
 import type { Recipe } from "../types";
@@ -14,12 +14,13 @@ type RecipeDetailProps = {
     inWeek?: boolean; // true se la ricetta è già nella settimana
     onAdd?: () => void; // la funzione che parte quando clicco "Aggiungi alla settimana"
     onRemove?: () => void; // la funzione che parte quando clicco "Togli dalla settimana"
+    onRate?: (rating: number) => void; // la funzione che parte quando clicco una stella: riceve il voto (da 1 a 5)
 }
 
-const RecipeDetail = ({ recipe, onDelete, isDeleting, categoryName, inWeek, onAdd, onRemove }: RecipeDetailProps) => {
+const RecipeDetail = ({ recipe, onDelete, isDeleting, categoryName, inWeek, onAdd, onRemove, onRate }: RecipeDetailProps) => {
     return (
-        <div className="rounded-xl border border-stone-200 bg-white p-6">
-            {/* 1. sopra la categoria, sotto il titolo (e la fogliolina) e il cestino */}
+        <div className="rounded-xl border border-stone-200 bg-white p-6 dark:border-stone-700 dark:bg-stone-800">
+            {/* 1. sopra la categoria, poi il titolo (con la fogliolina) e il cestino, sotto le stelle del voto */}
             <div className="mb-6">
                 {categoryName && <div className="mb-2"><CategoryBadge name={categoryName} /></div>}
 
@@ -35,7 +36,7 @@ const RecipeDetail = ({ recipe, onDelete, isDeleting, categoryName, inWeek, onAd
                         <Button
                             variant="danger"
                             onlyIcon
-                            className="bg-transparent text-red-600 enabled:hover:bg-red-600 enabled:hover:text-white"
+                            className="bg-transparent text-red-600 enabled:hover:bg-red-600 enabled:hover:text-white dark:text-red-400 dark:enabled:hover:text-white"
                             disabled={isDeleting}
                             aria-label="Elimina ricetta"
                             onClick={onDelete}
@@ -44,25 +45,41 @@ const RecipeDetail = ({ recipe, onDelete, isDeleting, categoryName, inWeek, onAd
                             <MorphIcon className={cn('size-5', isDeleting && 'animate-spin')} icon={isDeleting ? Loader2 : Trash2} />
                         </Button>}
                 </div>
+                {/* stelle del voto: 5 bottoni; quelle fino al voto sono gialle e piene, le altre grigie */}
+                {onRate &&
+                    <div className="flex mt-2">
+                        {[1, 2, 3, 4, 5].map(n =>
+                            <Button
+                                key={n}
+                                variant="secondary"
+                                onlyIcon
+                                className="bg-transparent enabled:hover:bg-transparent dark:bg-transparent dark:enabled:hover:bg-transparent"
+                                aria-label={`Voto ${n} su 5`}
+                                onClick={() => onRate(n)}
+                            >
+                                <Star className={cn('size-6', n <= (recipe.rating || 0) ? 'fill-yellow-400 text-yellow-400' : 'text-stone-300 dark:text-stone-600')} />
+                            </Button>
+                        )}
+                    </div>}
             </div>
 
             {/* 2. tre riquadri uno accanto all'altro */}
             <div className="flex gap-3">
-                <div className="w-full rounded-lg bg-stone-200/60 p-3">
-                    <p className="flex items-center gap-1 text-sm text-stone-500"><Clock className="size-4" /> Tempo</p>
+                <div className="w-full rounded-lg bg-stone-200/60 p-3 dark:bg-stone-700">
+                    <p className="flex items-center gap-1 text-sm text-stone-500 dark:text-stone-400"><Clock className="size-4" /> Tempo</p>
                     <p className="font-semibold">{recipe.minutes} minuti</p>
                 </div>
-                <div className="w-full rounded-lg bg-stone-200/60 p-3">
-                    <p className="flex items-center gap-1 text-sm text-stone-500"><Users className="size-4" /> Persone</p>
+                <div className="w-full rounded-lg bg-stone-200/60 p-3 dark:bg-stone-700">
+                    <p className="flex items-center gap-1 text-sm text-stone-500 dark:text-stone-400"><Users className="size-4" /> Persone</p>
                     <p className="font-semibold">{recipe.servings}</p>
                 </div>
                 {/* difficoltà: il colore cambia in base al livello */}
                 <div className={cn(
                     "w-full rounded-lg p-3",
                     {
-                        "bg-yellow-100 text-yellow-800": recipe.difficulty === 'facile',
-                        "bg-orange-100 text-orange-800": recipe.difficulty === 'media',
-                        "bg-red-100 text-red-800": recipe.difficulty === 'difficile',
+                        "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-200": recipe.difficulty === 'facile',
+                        "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200": recipe.difficulty === 'media',
+                        "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200": recipe.difficulty === 'difficile',
                     }
                 )}>
                     <p className="flex items-center gap-1 text-sm opacity-70"><ChefHat className="size-4" /> Difficoltà</p>
@@ -77,7 +94,7 @@ const RecipeDetail = ({ recipe, onDelete, isDeleting, categoryName, inWeek, onAd
                     <Minus className="size-5" /> Togli dalla settimana
                 </Button>
                 // non ancora nella settimana: bordo verde e scritta verde, che diventa tutto verde con il mouse sopra
-                : <Button variant="secondary" className="w-full mt-6 border border-green-700 bg-transparent text-green-700 enabled:hover:bg-green-700 enabled:hover:text-white" onClick={onAdd}>
+                : <Button variant="secondary" className="w-full mt-6 border border-green-700 bg-transparent text-green-700 enabled:hover:bg-green-700 enabled:hover:text-white dark:border-green-500 dark:bg-transparent dark:text-green-400 dark:enabled:hover:bg-green-700 dark:enabled:hover:text-white" onClick={onAdd}>
                     <Plus className="size-5" /> Aggiungi alla settimana
                 </Button>)}
         </div>

@@ -1,4 +1,4 @@
-import { createContext, use, useState, type ReactNode } from "react";
+import { createContext, use, useEffect, useState, type ReactNode } from "react";
 import type { Recipe } from "../types";
 
 // WeekContextType --> quello che il context dà a chi lo usa
@@ -16,8 +16,13 @@ type WeekProviderProps = {
 }
 
 const WeekProvider = ({ children }: WeekProviderProps) => {
-    // week --> sta qui e non in una pagina, così cambiando pagina non si perde
-    const [week, setWeek] = useState<Recipe[]>([]);
+    // week --> sta qui (non in una pagina) e parte dal localStorage: non si perde né cambiando pagina né ricaricando
+    const [week, setWeek] = useState<Recipe[]>(JSON.parse(localStorage.getItem('week') || '[]'));
+
+    // [week] --> ogni volta che la settimana cambia la salvo nel localStorage
+    useEffect(() => {
+        localStorage.setItem('week', JSON.stringify(week));
+    }, [week])
 
     function addToWeek(recipe: Recipe) {
         // some --> se c'è già una ricetta con questo id mi fermo: la stessa ricetta non entra due volte
