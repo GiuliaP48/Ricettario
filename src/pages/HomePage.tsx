@@ -69,6 +69,11 @@ const HomePage = () => {
             .then(res => res.json())
             // con _page il server risponde con un oggetto: dentro, data.data è la lista delle ricette e data.pages quante pagine ci sono
             .then(data => {
+                // la pagina che ho chiesto non esiste più: torno quindi all'ultima pagina che esiste (con il giusto indirizzo)
+                if (data.pages > 0 && page > data.pages) {
+                    setPage(data.pages);
+                    return;
+                }
                 setListState({ loading: false, error: false, recipes: data.data, pages: data.pages });
             })
             // .catch --> se il server non risponde: mostro il messaggio con «Riprova» e nascondo i bottoni delle pagine (precedente/successiva)
